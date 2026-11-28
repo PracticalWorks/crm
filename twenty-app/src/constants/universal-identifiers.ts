@@ -132,3 +132,14 @@ export const CLOSED_LEAD_VALIDATION_RULES = {
   outcome: 'a009d6b8-a018-486e-977f-fdf7bb9aa8e4',
   scopingHours: 'b0002228-6c42-4659-a0c9-20b94bac4ff8',
 } as const;
+
+// ─── The channel review ───
+
+/** The channel review page: wins per scoping hour by Source, and each outreach cycle's numbers. */
+export const CHANNEL_REVIEW = {
+  frontComponent: '456f5089-dbc2-421f-b88d-2d0936583b19',
+  pageLayout: '72f39455-1e7f-43aa-a54f-0ea69d41acf5',
+  tab: '1d464683-6f1a-4345-a058-cc88a22aa4b9',
+  widget: '83546499-8702-4e5a-8d85-6d60ff45c9b8',
+  navigationMenuItem: '2b06d916-2b95-43ec-ade6-4ad8615eb222',
+} as const;
