@@ -1,5 +1,5 @@
-import type { LeadLink, LeadMarket, LeadOutcome, LeadSource, LeadStep, LeadType, TriageVerdict, WaitingOnChannel } from "./lead-record.js";
-import type { CrmBrandRef, CrmCompanyRef, CrmNoteRef, CrmOpportunityRef, CrmOutreachCycleRef, CrmPersonRef, CrmTaskRef, CrmWorkspaceMemberRef } from "./schemas.js";
+import type { LeadLink, LeadMarket, LeadOutcome, LeadSource, LeadStep, LeadType, PlacementStage, TriageVerdict, WaitingOnChannel } from "./lead-record.js";
+import type { CrmBrandRef, CrmCompanyRef, CrmNoteRef, CrmOpportunityRef, CrmOutreachCycleRef, CrmPersonRef, CrmPlacementRef, CrmTaskRef, CrmWorkspaceMemberRef } from "./schemas.js";
 
 /**
  * The lead record fields an opportunity carries (see `lead-record.ts` for the
@@ -177,4 +177,35 @@ export interface OutreachCyclePort {
    * inclusive; no end date means still running), or null. Throws when two do.
    */
   findOutreachCycle(sequenceKey: string): Promise<CrmOutreachCycleRef | null>;
+}
+
+/**
+ * Placements: our requests to be named on someone else's page, on their own
+ * stages (see `PLACEMENT_STAGES`), never the Opportunity pipeline's. Kept apart
+ * from `CrmPort`, as `OutreachCyclePort` is, so its implementers keep compiling.
+ */
+export interface PlacementPort {
+  /** The placement this sequence opened for this Person, or null. Throws when two exist. */
+  findPlacement(input: { sequenceKey: string; personId: string }): Promise<CrmPlacementRef | null>;
+  /**
+   * Open a placement. `targetPage` (the page we ask to be named on) is required;
+   * a placement opened at LIVE also needs `livePage`, where we are named.
+   */
+  createPlacement(input: {
+    name: string;
+    stage: PlacementStage;
+    targetPage: string;
+    sequenceKey?: string;
+    personId?: string;
+    companyId?: string;
+    livePage?: string;
+  }): Promise<CrmPlacementRef>;
+  /**
+   * Move a placement or record its pages; an absent key is left alone. Moving it to
+   * LIVE needs `livePage` in the same call, so a live placement always names where.
+   */
+  updatePlacement(
+    placementId: string,
+    patch: { stage?: PlacementStage; targetPage?: string; livePage?: string | null },
+  ): Promise<CrmPlacementRef>;
 }

@@ -1,5 +1,5 @@
-import { LEAD_STAGES, type LeadLink, type LeadOutcome, type LeadStep } from "./lead-record.js";
-import type { CrmNoteTarget, CrmPort, LeadFields, LeadRecordPort, NotePort, OutreachCyclePort, WorkspaceMemberPort } from "./port.js";
+import { LEAD_STAGES, type LeadLink, type LeadOutcome, type LeadStep, type PlacementStage } from "./lead-record.js";
+import type { CrmNoteTarget, CrmPort, LeadFields, LeadRecordPort, NotePort, OutreachCyclePort, PlacementPort, WorkspaceMemberPort } from "./port.js";
 import type {
   CrmBrandRef,
   CrmCompanyRef,
@@ -7,6 +7,7 @@ import type {
   CrmOpportunityRef,
   CrmOutreachCycleRef,
   CrmPersonRef,
+  CrmPlacementRef,
   CrmTaskRef,
   CrmWorkspaceMemberRef,
 } from "./schemas.js";
@@ -229,7 +230,7 @@ function allPhones(raw: any): string[] {
   return [raw?.phones?.primaryPhoneNumber ?? raw?.phone ?? "", ...more].filter(Boolean);
 }
 
-export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, NotePort, OutreachCyclePort {
+export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, NotePort, OutreachCyclePort, PlacementPort {
   private readonly root: string;
   private readonly api: string;
 
@@ -712,6 +713,71 @@ export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, 
     return running[0] ?? null;
   }
 
+  // --- Placements: our requests to be named on someone else's page, on their own stages ---
+
+  placementUrl(placementId: string): string {
+    return `${this.root}/object/placement/${placementId}`;
+  }
+
+  /**
+   * The placement this sequence opened for this Person, or null. Twenty narrows by
+   * Person; the sequence key is compared here. Two is a data error, never a guess.
+   */
+  async findPlacement(input: { sequenceKey: string; personId: string }): Promise<CrmPlacementRef | null> {
+    const key = input.sequenceKey.trim();
+    const personId = input.personId.trim();
+    if (!key || !personId) throw new Error("crm placement: sequenceKey and personId are required");
+    const filter = encodeURIComponent(`personId[eq]:${personId}`);
+    const list = unwrap(await this.request("GET", `/placements?filter=${filter}&limit=60`), "placements");
+    const hits = (Array.isArray(list) ? list : []).filter((p) => p?.id && p.sequenceKey === key).map((p) => this.toPlacementRef(p));
+    if (hits.length > 1) throw new Error(`crm placement: ${hits.length} placements of "${key}" for one person: ${hits.map((p) => p.id).join(", ")}`);
+    return hits[0] ?? null;
+  }
+
+  async createPlacement(input: {
+    name: string;
+    stage: PlacementStage;
+    targetPage: string;
+    sequenceKey?: string;
+    personId?: string;
+    companyId?: string;
+    livePage?: string;
+  }): Promise<CrmPlacementRef> {
+    if (!input.targetPage.trim()) throw new Error("crm placement: targetPage, the page we ask to be named on, is required");
+    const { stage, targetPage, livePage, ...rest } = input;
+    const body = toPlacementBody({ stage, targetPage, livePage });
+    Object.assign(body, definedOnly(rest));
+    const res = await this.request("POST", "/placements", body);
+    const raw = unwrap(res, "createPlacement", "placement");
+    if (!raw?.id) throw new Error("crm placement create returned no id");
+    return this.toPlacementRef({ ...body, ...raw });
+  }
+
+  async updatePlacement(
+    placementId: string,
+    patch: { stage?: PlacementStage; targetPage?: string; livePage?: string | null },
+  ): Promise<CrmPlacementRef> {
+    const body = toPlacementBody(patch);
+    const res = await this.request("PATCH", `/placements/${placementId}`, body);
+    const raw = unwrap(res, "updatePlacement", "placement");
+    return this.toPlacementRef({ ...raw, ...body, id: raw?.id ?? placementId });
+  }
+
+  private toPlacementRef(raw: any): CrmPlacementRef {
+    const id = String(raw?.id ?? "");
+    return {
+      id,
+      name: raw?.name ?? "",
+      stage: raw?.placementStage ?? null,
+      sequenceKey: raw?.sequenceKey ?? null,
+      personId: raw?.personId ?? raw?.person?.id ?? null,
+      companyId: raw?.companyId ?? raw?.company?.id ?? null,
+      targetPage: linkUrls(raw?.targetPage)[0] ?? null,
+      livePage: linkUrls(raw?.livePage)[0] ?? null,
+      placementUrl: this.placementUrl(id),
+    };
+  }
+
   async deleteOpportunity(opportunityId: string): Promise<void> {
     await this.request("DELETE", `/opportunities/${opportunityId}`);
   }
@@ -868,6 +934,22 @@ export function toOpportunityBody(fields: LeadFields & { stage?: string; name?: 
   if (sourceDetail !== undefined) body.sourceDetail = toLinks(sourceDetail === null ? [] : [sourceDetail]);
   if (links !== undefined) body.leadLinks = toLinks(links ?? []);
   if (waitingOnDraft !== undefined) body.waitingOnDraft = toLinks(waitingOnDraft === null ? [] : [waitingOnDraft]);
+  return body;
+}
+
+/**
+ * A placement's stage and pages as Twenty's REST API takes them. The stage field is
+ * `placementStage`, so it can never be read as the Opportunity `stage`. A LIVE stage
+ * without `livePage` is refused here, before Twenty is asked.
+ */
+function toPlacementBody(fields: { stage?: PlacementStage; targetPage?: string; livePage?: string | null }): Record<string, unknown> {
+  if (fields.stage === "LIVE" && !fields.livePage?.trim()) {
+    throw new Error("crm placement: a LIVE placement needs livePage, the URL where we are named");
+  }
+  const body: Record<string, unknown> = {};
+  if (fields.stage !== undefined) body.placementStage = fields.stage;
+  if (fields.targetPage !== undefined) body.targetPage = toLinks([fields.targetPage]);
+  if (fields.livePage !== undefined) body.livePage = toLinks(fields.livePage === null ? [] : [fields.livePage]);
   return body;
 }
 

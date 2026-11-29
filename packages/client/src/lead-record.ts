@@ -197,3 +197,17 @@ export const OUTREACH_CYCLE_VERDICTS = options([
   { value: "KILL", label: "Kill" },
 ]);
 export type OutreachCycleVerdict = (typeof OUTREACH_CYCLE_VERDICTS)[number]["value"];
+
+/**
+ * A placement: our request to be named on someone else's page (a list, a directory,
+ * a roundup). It is not a sales lead, so it never takes an Opportunity stage: it is
+ * its own record with these stages, in this order. Declined can follow any of them.
+ */
+export const PLACEMENT_STAGES = options([
+  { value: "PITCHED", label: "Pitched" },
+  { value: "REPLIED", label: "Replied" },
+  { value: "AGREED", label: "Agreed" },
+  { value: "LIVE", label: "Live" },
+  { value: "DECLINED", label: "Declined" },
+]);
+export type PlacementStage = (typeof PLACEMENT_STAGES)[number]["value"];
