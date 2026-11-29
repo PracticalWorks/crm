@@ -33,6 +33,20 @@ export const OUTREACH_CYCLE_FIELDS = {
 /** The reverse side of OutreachCycle.people, on the standard Person object. */
 export const PERSON_OUTREACH_CYCLE_FIELD_UNIVERSAL_IDENTIFIER = '9e7f0ed9-956a-4814-a9b8-b20fd2036ef7';
 
+/** A placement: our request to be named on someone else's page, on its own stages. */
+export const PLACEMENT_OBJECT_UNIVERSAL_IDENTIFIER = 'b62aec59-6e67-4356-8748-b329f703e674';
+export const PLACEMENT_FIELDS = {
+  placementStage: '2ca36a71-38b7-454b-8c15-a5043f55e88d',
+  targetPage: 'c7469698-98c1-4343-abf5-b1f638325328',
+  livePage: '12931cc7-cb99-4947-ba45-377c85370b04',
+  sequenceKey: 'cbb52abe-b1f7-4327-b76e-eaa580f2ce6b',
+  person: '5924667c-6ada-41c9-98b1-b810b42e185a',
+  company: 'ca1dbf44-ed4e-4b95-87d9-bb97ac81a026',
+} as const;
+/** The reverse sides of Placement.person and Placement.company, on the standard objects. */
+export const PERSON_PLACEMENTS_FIELD_UNIVERSAL_IDENTIFIER = 'd5c781a4-1d5c-4652-8bc6-e7b353764608';
+export const COMPANY_PLACEMENTS_FIELD_UNIVERSAL_IDENTIFIER = '4ae6415b-a258-47b0-abe8-96ab8177b0fd';
+
 /** The reverse side of Brand.owner, on the standard WorkspaceMember object. */
 export const WORKSPACE_MEMBER_BRANDS_FIELD_UNIVERSAL_IDENTIFIER = '98e8b426-85a8-4350-87bf-24d071541e0f';
 /** The reverse side of Opportunity.waitingOn, on the standard WorkspaceMember object. */
@@ -90,6 +104,7 @@ export const VIEWS = {
   typePartner: '6c890cb4-098c-4cf9-953f-e97c22887e04',
   outreach: '36470b11-0ef5-4078-8a3d-87846a8fa3db',
   waitingOnUs: '907212ba-2ed4-40f8-a83f-4bea5ec1d37f',
+  placements: '05a2e1b7-fde0-4b30-8634-0411438721e3',
 } as const;
 
 // ─── The triage panel ───

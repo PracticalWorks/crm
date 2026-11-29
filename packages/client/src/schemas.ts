@@ -142,3 +142,20 @@ export const CrmOutreachCycleRef = z.object({
   verdict: z.string().nullable(),
 });
 export type CrmOutreachCycleRef = z.infer<typeof CrmOutreachCycleRef>;
+
+/**
+ * A placement: our request to be named on someone else's page. `targetPage` is the
+ * page we asked to be named on; `livePage` is where we are named, set once it is live.
+ */
+export const CrmPlacementRef = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  stage: z.string().nullable(),
+  sequenceKey: z.string().nullable(),
+  personId: z.string().nullable(),
+  companyId: z.string().nullable(),
+  targetPage: z.string().nullable(),
+  livePage: z.string().nullable(),
+  placementUrl: z.string(),
+});
+export type CrmPlacementRef = z.infer<typeof CrmPlacementRef>;
