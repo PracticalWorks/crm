@@ -16,7 +16,7 @@ import outreachByBrand from '../views/outreach-by-brand.view';
 const manifest = (d: unknown): any => (d as any)?.config ?? d;
 const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier;
 
-describe('a Person belongs to a Brand (HOMEINFRA-901)', () => {
+describe('a Person belongs to a Brand', () => {
   it('Person.brand is a many-to-one to Brand, and Brand lists its People', () => {
     expect(manifest(personBrand)).toMatchObject({
       universalIdentifier: PERSON_BRAND_FIELD_UNIVERSAL_IDENTIFIER,
