@@ -12,6 +12,7 @@ export const BRAND_FIELDS = {
   goal: '0c59077d-ba2f-40d9-97b5-034da0c06833',
   opportunities: 'acf6d818-86a9-4daa-9887-0f657c554719',
   outreachCycles: '578ef275-11c9-45da-885f-dbba7f8c1c4c',
+  people: 'bf62a5c0-45c7-481b-885a-39f576d70cbb',
 } as const;
 export const BRAND_KEY_UNIQUE_INDEX_UNIVERSAL_IDENTIFIER = '68c60602-948b-4c63-8dac-3ff2ff62e1e6';
 export const BRAND_KEY_UNIQUE_INDEX_FIELD_UNIVERSAL_IDENTIFIER = 'c3508786-25d0-4827-a3c0-99b4cf3a7586';
@@ -44,6 +45,9 @@ export const PLACEMENT_FIELDS = {
   company: 'ca1dbf44-ed4e-4b95-87d9-bb97ac81a026',
 } as const;
 /** The reverse sides of Placement.person and Placement.company, on the standard objects. */
+/** Person.brand: which brand's outreach reached this Person. Reverse side is Brand.people. */
+export const PERSON_BRAND_FIELD_UNIVERSAL_IDENTIFIER = '20860bb2-5124-4e8d-ac80-24b75c6c0b5a';
+
 export const PERSON_PLACEMENTS_FIELD_UNIVERSAL_IDENTIFIER = 'd5c781a4-1d5c-4652-8bc6-e7b353764608';
 export const COMPANY_PLACEMENTS_FIELD_UNIVERSAL_IDENTIFIER = '4ae6415b-a258-47b0-abe8-96ab8177b0fd';
 
@@ -105,6 +109,7 @@ export const VIEWS = {
   outreach: '36470b11-0ef5-4078-8a3d-87846a8fa3db',
   waitingOnUs: '907212ba-2ed4-40f8-a83f-4bea5ec1d37f',
   placements: '05a2e1b7-fde0-4b30-8634-0411438721e3',
+  outreachByBrand: '5a61d4d6-4efc-49f9-8a32-bb13ed8ea912',
 } as const;
 
 // ─── The triage panel ───

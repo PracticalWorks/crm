@@ -13,6 +13,7 @@ import {
   OPPORTUNITY_FIELDS,
   OUTREACH_CYCLE_FIELDS,
   OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER,
+  PERSON_BRAND_FIELD_UNIVERSAL_IDENTIFIER,
   WORKSPACE_MEMBER_BRANDS_FIELD_UNIVERSAL_IDENTIFIER,
 } from '../constants/universal-identifiers';
 import { LEAD_TYPES } from '../lead-record.ts';
@@ -100,6 +101,18 @@ export default defineObject({
       icon: 'IconFlask',
       relationTargetObjectMetadataUniversalIdentifier: OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER,
       relationTargetFieldMetadataUniversalIdentifier: OUTREACH_CYCLE_FIELDS.brand,
+      universalSettings: {
+        relationType: RelationType.ONE_TO_MANY,
+      },
+    },
+    {
+      universalIdentifier: BRAND_FIELDS.people,
+      name: 'people',
+      type: FieldType.RELATION,
+      label: 'People',
+      icon: 'IconUsers',
+      relationTargetObjectMetadataUniversalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+      relationTargetFieldMetadataUniversalIdentifier: PERSON_BRAND_FIELD_UNIVERSAL_IDENTIFIER,
       universalSettings: {
         relationType: RelationType.ONE_TO_MANY,
       },
