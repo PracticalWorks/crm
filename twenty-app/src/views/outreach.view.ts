@@ -1,6 +1,6 @@
 import { defineView, STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS, ViewFilterOperand, ViewSortDirection, ViewType } from 'twenty-sdk/define';
 
-import { PERSON_BRAND_FIELD_UNIVERSAL_IDENTIFIER, PERSON_OUTREACH_FIELDS, VIEWS } from '../constants/universal-identifiers';
+import { PERSON_BRAND_FIELD_UNIVERSAL_IDENTIFIER, PERSON_OUTREACH_FIELDS, PERSON_OUTREACH_REASON_FIELD_UNIVERSAL_IDENTIFIER, VIEWS } from '../constants/universal-identifiers';
 
 const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
@@ -22,6 +22,7 @@ export default defineView({
     { universalIdentifier: 'f24f8738-57cc-4715-8cdd-1de491c37326', fieldMetadataUniversalIdentifier: PERSON_OUTREACH_FIELDS.outreachState, position: 5, isVisible: true },
     { universalIdentifier: '6ae0aeed-b5fa-469f-ad9e-bcaedf9ad392', fieldMetadataUniversalIdentifier: PERSON_OUTREACH_FIELDS.outreachStep, position: 6, isVisible: true },
     { universalIdentifier: '7e43fba3-68a8-4840-a989-ba1abf7cd05c', fieldMetadataUniversalIdentifier: PERSON_OUTREACH_FIELDS.outreachLastSentAt, position: 7, isVisible: true },
+    { universalIdentifier: '6839e772-ad80-4e77-8599-af050cf0556a', fieldMetadataUniversalIdentifier: PERSON_OUTREACH_REASON_FIELD_UNIVERSAL_IDENTIFIER, position: 8, isVisible: true },
   ],
   filters: [
     {

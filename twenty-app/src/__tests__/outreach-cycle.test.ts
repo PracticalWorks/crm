@@ -1,7 +1,7 @@
 import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { describe, expect, it } from 'vitest';
 
-import { OUTREACH_CYCLE_VERDICTS } from '../lead-record.ts';
+import { OUTREACH_APPROVALS, OUTREACH_CYCLE_VERDICTS } from '../lead-record.ts';
 import {
   BRAND_FIELDS,
   BRAND_OBJECT_UNIVERSAL_IDENTIFIER,
@@ -41,6 +41,14 @@ describe('the Outreach cycle object', () => {
     );
     expect(field('verdict').options.map((o: { value: string }) => o.value)).toEqual(OUTREACH_CYCLE_VERDICTS.map((o) => o.value));
     expect(OUTREACH_CYCLE_VERDICTS.map((o) => o.value)).toEqual(['KEEP', 'KILL']);
+  });
+
+  it('shows the emails beside the approval a person sets', () => {
+    expect(field('approval')).toMatchObject({ universalIdentifier: OUTREACH_CYCLE_FIELDS.approval, type: 'SELECT' });
+    expect(field('approval').options.map((o: { value: string }) => o.value)).toEqual(['WAITING', 'APPROVED', 'ON_HOLD']);
+    expect(OUTREACH_APPROVALS.map((o) => o.value)).toEqual(['WAITING', 'APPROVED', 'ON_HOLD']);
+    expect(field('firstEmail')).toMatchObject({ universalIdentifier: OUTREACH_CYCLE_FIELDS.firstEmail, type: 'TEXT' });
+    expect(field('followUps')).toMatchObject({ universalIdentifier: OUTREACH_CYCLE_FIELDS.followUps, type: 'TEXT' });
   });
 
   it('belongs to a Brand, and the Brand lists its cycles', () => {

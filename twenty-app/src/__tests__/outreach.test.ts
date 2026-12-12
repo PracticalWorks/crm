@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { OUTREACH_PERSON_FIELDS, OUTREACH_STATES } from '../lead-record.ts';
-import { PERSON_OUTREACH_FIELDS, VIEWS } from '../constants/universal-identifiers';
+import { PERSON_OUTREACH_FIELDS, PERSON_OUTREACH_REASON_FIELD_UNIVERSAL_IDENTIFIER, VIEWS } from '../constants/universal-identifiers';
 import sequence from '../fields/person-outreach-sequence.field';
 import step from '../fields/person-outreach-step.field';
 import lastSentAt from '../fields/person-outreach-last-sent-at.field';
 import state from '../fields/person-outreach-state.field';
+import reason from '../fields/person-outreach-reason.field';
 import outreachView from '../views/outreach.view';
 
 // defineField / defineView return their manifest as `config` (or as-is on older SDKs).
@@ -35,5 +36,7 @@ describe('the outreach Person fields', () => {
     expect(v.sorts).toEqual([expect.objectContaining({ fieldMetadataUniversalIdentifier: PERSON_OUTREACH_FIELDS.outreachLastSentAt, direction: 'DESC' })]);
     const shown = v.fields.map((f: { fieldMetadataUniversalIdentifier: string }) => f.fieldMetadataUniversalIdentifier);
     for (const id of Object.values(PERSON_OUTREACH_FIELDS)) expect(shown).toContain(id);
+    expect(manifest(reason)).toMatchObject({ name: 'outreachReason', universalIdentifier: PERSON_OUTREACH_REASON_FIELD_UNIVERSAL_IDENTIFIER });
+    expect(shown).toContain(PERSON_OUTREACH_REASON_FIELD_UNIVERSAL_IDENTIFIER);
   });
 });

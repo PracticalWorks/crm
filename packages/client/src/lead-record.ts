@@ -146,6 +146,8 @@ export const OUTREACH_STATES = options([
   // Enrolled, not yet emailed: the list shows in Twenty before it is approved.
   // Appended last, so the existing options keep their positions on apply.
   { value: "QUEUED", label: "Queued" },
+  // Set by a person, on a queued contact: frontdesk takes them off the list before the first email.
+  { value: "TAKEN_OFF", label: "Taken off" },
 ]);
 export type OutreachState = (typeof OUTREACH_STATES)[number]["value"];
 
@@ -176,7 +178,7 @@ export const OUTREACH_PERSON_FIELDS = [
     name: "outreachState",
     type: "SELECT",
     label: "Outreach state",
-    description: "Where this person is in their outreach sequence. Written by frontdesk; read only.",
+    description: "Where this person is in their outreach sequence. Written by frontdesk. Set Queued to Taken off to keep them from being emailed.",
     icon: "IconProgress",
     options: OUTREACH_STATES,
   },
@@ -197,6 +199,14 @@ export const OUTREACH_CYCLE_VERDICTS = options([
   { value: "KILL", label: "Kill" },
 ]);
 export type OutreachCycleVerdict = (typeof OUTREACH_CYCLE_VERDICTS)[number]["value"];
+
+/** Where a list's emails stand with the person who approves them. Set by a person in Twenty; frontdesk reads it. */
+export const OUTREACH_APPROVALS = options([
+  { value: "WAITING", label: "Waiting for your yes" },
+  { value: "APPROVED", label: "Approved" },
+  { value: "ON_HOLD", label: "On hold" },
+]);
+export type OutreachApproval = (typeof OUTREACH_APPROVALS)[number]["value"];
 
 /**
  * A placement: our request to be named on someone else's page (a list, a directory,
