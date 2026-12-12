@@ -10,8 +10,8 @@ export default defineApplication({
   displayName: 'Lead record',
   description:
     'One Opportunity per lead, bid, job application or inquiry: the Brand object, the lead fields on Opportunity and the pipeline views.',
-  // Where the opportunity hooks send events. Neither value lives in this repo: the
-  // URL is set in the app's settings, and the key is copied there from Infisical.
+  // Where the opportunity hooks send events. No value lives in this repo: the
+  // URLs are set in the app's settings, and the key is copied there from Infisical.
   applicationVariables: {
     INNGEST_EVENT_URL: {
       universalIdentifier: APPLICATION_VARIABLES.inngestEventUrl,
@@ -27,6 +27,13 @@ export default defineApplication({
       type: 'TEXT',
       isRequired: true,
       isSecret: true,
+    },
+    OUTREACH_SERVICE_URL: {
+      universalIdentifier: APPLICATION_VARIABLES.outreachServiceUrl,
+      label: 'Outreach service URL',
+      description: 'The service that runs the outreach lists, as https://host. The outreach page asks it at <url>/outreach/page, as the person signed in.',
+      type: 'TEXT',
+      isRequired: false,
     },
   },
 });

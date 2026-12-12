@@ -96,6 +96,7 @@ export const LOG_LEAD_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER = '859c4640-8ef5-40
 export const APPLICATION_VARIABLES = {
   inngestEventUrl: 'b8365c01-6ef2-44b4-bbba-8292ace01578',
   inngestEventKey: 'e101178b-87b4-4191-92ed-3f0a294330bc',
+  outreachServiceUrl: 'cfa52708-1add-4c3e-9b50-b6bf6b55e16a',
 } as const;
 
 export const VIEWS = {
@@ -151,4 +152,16 @@ export const WARDEN_LOGIC_FUNCTIONS = {
 export const CLOSED_LEAD_VALIDATION_RULES = {
   outcome: 'a009d6b8-a018-486e-977f-fdf7bb9aa8e4',
   scopingHours: 'b0002228-6c42-4659-a0c9-20b94bac4ff8',
+} as const;
+
+// ─── The outreach page ───
+
+/** The page where a person reads each outreach list, approves its emails, holds it, or takes a company off. */
+export const OUTREACH_PAGE = {
+  logicFunction: 'e742a3d7-2f8d-4ce1-ae2c-87179d1e486e',
+  frontComponent: 'b7c9c2dd-3c1a-441a-97ed-1cd0482e4b01',
+  pageLayout: '70505088-d1cb-4d60-a2ff-c6fddcc1f54f',
+  tab: '554c57e4-3d25-4f10-94ad-33990bb3ca0f',
+  widget: '7911c4ac-0ab1-49e6-b08a-b6ccd156d3b4',
+  navigationMenuItem: '8a72c78e-4bd1-46ea-8f59-54ffd04d76de',
 } as const;
