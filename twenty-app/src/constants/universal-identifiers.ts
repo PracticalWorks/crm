@@ -30,6 +30,9 @@ export const OUTREACH_CYCLE_FIELDS = {
   people: '6ef0f4ba-daec-4dac-9eaa-30cc161af205',
   opportunities: '307e6f89-3e24-446c-9096-d785c68de67a',
   sequenceKey: 'c4c92b08-3722-442b-9a4c-2a94292d6156',
+  approval: 'f5900cc0-f709-4de1-b700-0fa889dfb890',
+  firstEmail: '81f9ce62-b857-4904-bc67-61eb906c9b36',
+  followUps: '9145d92c-aa43-45e7-8bbd-f47835000d49',
 } as const;
 /** The reverse side of OutreachCycle.people, on the standard Person object. */
 export const PERSON_OUTREACH_CYCLE_FIELD_UNIVERSAL_IDENTIFIER = '9e7f0ed9-956a-4814-a9b8-b20fd2036ef7';
@@ -82,6 +85,9 @@ export const PERSON_OUTREACH_FIELDS = {
   outreachLastSentAt: 'c1de83e4-d957-452e-ba11-06a57d8f85d6',
   outreachState: '4bba7ecb-388f-4471-80d2-63ef6a7e5b8a',
 } as const;
+
+/** Why this Person is on the list, in the email's own words. Not one of the four status fields, which frontdesk checks as a set. */
+export const PERSON_OUTREACH_REASON_FIELD_UNIVERSAL_IDENTIFIER = 'e4011ed1-0031-4bdf-bc84-dcdf53bc405d';
 
 /** The opportunity hooks: logic functions and the settings they read. */
 export const LOGIC_FUNCTIONS = {

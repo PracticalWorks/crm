@@ -14,7 +14,7 @@ import {
   OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER,
   PERSON_OUTREACH_CYCLE_FIELD_UNIVERSAL_IDENTIFIER,
 } from '../constants/universal-identifiers';
-import { OUTREACH_CYCLE_VERDICTS } from '../lead-record.ts';
+import { OUTREACH_APPROVALS, OUTREACH_CYCLE_VERDICTS } from '../lead-record.ts';
 import { selectOptions } from '../select-options';
 
 // One outreach experiment, about two weeks: who it targets, the hook and the ask,
@@ -38,6 +38,31 @@ export default defineObject({
       label: 'Sequence key',
       description: "The outreach sequence's name. Writers find the running cycle by it, so one key has one cycle whose dates hold today.",
       icon: 'IconKey',
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.approval,
+      name: 'approval',
+      type: FieldType.SELECT,
+      label: 'Approval',
+      description: 'Set Approved to send these emails on schedule, or On hold to stop new first emails. New wording goes back to waiting.',
+      icon: 'IconCircleCheck',
+      options: selectOptions(OUTREACH_APPROVALS),
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.firstEmail,
+      name: 'firstEmail',
+      type: FieldType.TEXT,
+      label: 'First email',
+      description: 'What each company gets first. Written by frontdesk; an edit here is put back.',
+      icon: 'IconMail',
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.followUps,
+      name: 'followUps',
+      type: FieldType.TEXT,
+      label: 'Follow-ups',
+      description: 'What goes out later if nobody answers, and on which day. Written by frontdesk; an edit here is put back.',
+      icon: 'IconMailForward',
     },
     {
       universalIdentifier: OUTREACH_CYCLE_FIELDS.audience,
