@@ -17,8 +17,8 @@ import {
 import { OUTREACH_APPROVALS, OUTREACH_CYCLE_VERDICTS } from '../lead-record.ts';
 import { selectOptions } from '../select-options';
 
-// One outreach experiment, about two weeks: who it targets, the hook and the ask,
-// and at its end whether to keep it. Its People are the targets enrolled in it; its
+// One outreach list (called a cycle in the API, which callers depend on): its emails,
+// the yes it waits for, how many it reached, and at its end whether to keep it. Its People are the targets enrolled in it; its
 // Opportunities are the positive replies, opened only on a reply, never on a cold
 // target. A call booked is one of those Opportunities at Engaged or later: the
 // app marks a booked call by stage, not by a field of its own.
@@ -26,10 +26,10 @@ export default defineObject({
   universalIdentifier: OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER,
   nameSingular: 'outreachCycle',
   namePlural: 'outreachCycles',
-  labelSingular: 'Outreach cycle',
-  labelPlural: 'Outreach cycles',
-  description: 'A two-week outreach experiment: its audience, hook and ask, the People enrolled and the replies it won.',
-  icon: 'IconFlask',
+  labelSingular: 'Outreach list',
+  labelPlural: 'Outreach lists',
+  description: 'One outreach list: its emails, the yes it waits for, the People on it and the replies it won.',
+  icon: 'IconMailForward',
   fields: [
     {
       universalIdentifier: OUTREACH_CYCLE_FIELDS.sequenceKey,
@@ -63,6 +63,46 @@ export default defineObject({
       label: 'Follow-ups',
       description: 'What goes out later if nobody answers, and on which day. Written by frontdesk; an edit here is put back.',
       icon: 'IconMailForward',
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.toEmail,
+      name: 'toEmail',
+      type: FieldType.NUMBER,
+      label: 'To email',
+      description: 'People on the list not emailed yet. Written by frontdesk.',
+      icon: 'IconMailPlus',
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.emailed,
+      name: 'emailed',
+      type: FieldType.NUMBER,
+      label: 'Emailed',
+      description: 'People sent at least the first email. Written by frontdesk.',
+      icon: 'IconMailCheck',
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.replied,
+      name: 'replied',
+      type: FieldType.NUMBER,
+      label: 'Replied',
+      description: 'People who wrote back. Written by frontdesk.',
+      icon: 'IconMessageReply',
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.bounced,
+      name: 'bounced',
+      type: FieldType.NUMBER,
+      label: 'Bounced',
+      description: 'Addresses that turned the email away. Written by frontdesk.',
+      icon: 'IconMailX',
+    },
+    {
+      universalIdentifier: OUTREACH_CYCLE_FIELDS.nextSend,
+      name: 'nextSend',
+      type: FieldType.DATE,
+      label: 'Next send',
+      description: 'The next day an email from this list is due to go out. Empty while it waits, is on hold or is done. Written by frontdesk.',
+      icon: 'IconCalendarClock',
     },
     {
       universalIdentifier: OUTREACH_CYCLE_FIELDS.audience,
