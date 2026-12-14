@@ -33,6 +33,11 @@ export const OUTREACH_CYCLE_FIELDS = {
   approval: 'f5900cc0-f709-4de1-b700-0fa889dfb890',
   firstEmail: '81f9ce62-b857-4904-bc67-61eb906c9b36',
   followUps: '9145d92c-aa43-45e7-8bbd-f47835000d49',
+  toEmail: '9259dc6b-eaac-461c-b83a-6740f241ceb2',
+  emailed: 'afde72bf-6c88-456c-a820-763d8474cb61',
+  replied: '6e5da219-a6f4-4508-aee1-2ca7d6f0ea79',
+  bounced: '15d8e11e-e4e5-4f65-9414-a57436c40a0b',
+  nextSend: 'f7ff855a-3b77-456c-a21a-9497ecac82ad',
 } as const;
 /** The reverse side of OutreachCycle.people, on the standard Person object. */
 export const PERSON_OUTREACH_CYCLE_FIELD_UNIVERSAL_IDENTIFIER = '9e7f0ed9-956a-4814-a9b8-b20fd2036ef7';
@@ -116,7 +121,11 @@ export const VIEWS = {
   waitingOnUs: '907212ba-2ed4-40f8-a83f-4bea5ec1d37f',
   placements: '05a2e1b7-fde0-4b30-8634-0411438721e3',
   outreachByBrand: '5a61d4d6-4efc-49f9-8a32-bb13ed8ea912',
+  outreachLists: '85990e37-a3e7-4a52-b40b-850308981992',
 } as const;
+
+/** The sidebar entry that opens the outreach lists, grouped by approval. */
+export const OUTREACH_LISTS_MENU_ITEM_UNIVERSAL_IDENTIFIER = 'f0ec3b60-1ac8-455e-9236-8929b425231a';
 
 // ─── The triage panel ───
 // Kept in one block so the next card in these files merges cleanly.

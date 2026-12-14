@@ -97,7 +97,7 @@ export default defineObject({
       universalIdentifier: BRAND_FIELDS.outreachCycles,
       name: 'outreachCycles',
       type: FieldType.RELATION,
-      label: 'Outreach cycles',
+      label: 'Outreach lists',
       icon: 'IconFlask',
       relationTargetObjectMetadataUniversalIdentifier: OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER,
       relationTargetFieldMetadataUniversalIdentifier: OUTREACH_CYCLE_FIELDS.brand,

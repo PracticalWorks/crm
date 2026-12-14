@@ -9,11 +9,14 @@ import {
   OUTREACH_CYCLE_FIELDS,
   OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER,
   PERSON_OUTREACH_CYCLE_FIELD_UNIVERSAL_IDENTIFIER,
+  VIEWS,
 } from '../constants/universal-identifiers';
 import brand from '../objects/brand.object';
 import cycle from '../objects/outreach-cycle.object';
 import personCycle from '../fields/person-outreach-cycle.field';
 import opportunityCycle from '../fields/opportunity-outreach-cycle.field';
+import menuItem from '../navigation/outreach-lists.navigation-menu-item';
+import listsView from '../views/outreach-lists.view';
 
 // defineObject / defineField return their manifest as `config` (or as-is on older SDKs).
 const manifest = (d: unknown): any => (d as any)?.config ?? d;
@@ -66,6 +69,41 @@ describe('the Outreach cycle object', () => {
       relationTargetFieldMetadataUniversalIdentifier: OUTREACH_CYCLE_FIELDS.brand,
       universalSettings: { relationType: 'ONE_TO_MANY' },
     });
+  });
+});
+
+describe('the Outreach lists screen', () => {
+  const view = manifest(listsView);
+
+  it('is what people read, while the API names stay', () => {
+    expect(object).toMatchObject({ labelSingular: 'Outreach list', labelPlural: 'Outreach lists', nameSingular: 'outreachCycle', namePlural: 'outreachCycles' });
+  });
+
+  it('holds how each list is doing', () => {
+    expect(['toEmail', 'emailed', 'replied', 'bounced', 'nextSend'].map((n) => [n, field(n)?.type, field(n)?.universalIdentifier])).toEqual([
+      ['toEmail', 'NUMBER', OUTREACH_CYCLE_FIELDS.toEmail],
+      ['emailed', 'NUMBER', OUTREACH_CYCLE_FIELDS.emailed],
+      ['replied', 'NUMBER', OUTREACH_CYCLE_FIELDS.replied],
+      ['bounced', 'NUMBER', OUTREACH_CYCLE_FIELDS.bounced],
+      ['nextSend', 'DATE', OUTREACH_CYCLE_FIELDS.nextSend],
+    ]);
+  });
+
+  it('groups the lists by approval, the ones waiting for a yes first', () => {
+    expect(view).toMatchObject({ type: 'TABLE', objectUniversalIdentifier: OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER, mainGroupByFieldMetadataUniversalIdentifier: OUTREACH_CYCLE_FIELDS.approval });
+    expect(view.groups.map((g: { fieldValue: string }) => g.fieldValue)).toEqual(['WAITING', 'APPROVED', 'ON_HOLD']);
+  });
+
+  it('shows approval right after the name, then the counts, the next send and the brand', () => {
+    const f = OUTREACH_CYCLE_FIELDS;
+    const columns = view.fields.map((c: { fieldMetadataUniversalIdentifier: string }) => c.fieldMetadataUniversalIdentifier);
+    expect(columns.slice(1)).toEqual([f.approval, f.toEmail, f.emailed, f.replied, f.bounced, f.nextSend, f.brand]);
+    // The id Twenty derives for this object's own name field.
+    expect(columns[0]).toBe('6b896429-95da-5902-bf57-0182787defc5');
+  });
+
+  it('opens from the first item in the menu', () => {
+    expect(manifest(menuItem)).toMatchObject({ name: 'Outreach lists', type: 'VIEW', position: 0, viewUniversalIdentifier: VIEWS.outreachLists });
   });
 });
 

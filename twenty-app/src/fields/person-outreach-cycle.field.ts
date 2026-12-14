@@ -13,7 +13,7 @@ export default defineField({
   objectUniversalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
   type: FieldType.RELATION,
   name: 'outreachCycle',
-  label: 'Outreach cycle',
+  label: 'Outreach list',
   description: 'The outreach cycle this person is enrolled in.',
   icon: 'IconFlask',
   relationTargetObjectMetadataUniversalIdentifier: OUTREACH_CYCLE_OBJECT_UNIVERSAL_IDENTIFIER,
