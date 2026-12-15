@@ -796,8 +796,11 @@ export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, 
   }
 
   async createOpportunity(
-    input: { name: string; stage?: string; companyId: string } & LeadFields,
+    input: { name: string; stage?: string; companyId?: string; pointOfContactId?: string } & LeadFields,
   ): Promise<CrmOpportunityRef> {
+    if (!input.companyId && !input.pointOfContactId) {
+      throw new Error("crm opportunity: companyId or pointOfContactId is required");
+    }
     const { stage, ...rest } = input;
     const body = toOpportunityBody(rest);
     if (stage) body.stage = stage;
@@ -807,12 +810,16 @@ export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, 
     return this.toOpportunityRef({ ...raw, ...body, stage: stage ?? raw.stage });
   }
 
-  async listOpportunities(input: { companyId?: string; limit?: number } = {}): Promise<CrmOpportunityRef[]> {
+  async listOpportunities(input: { companyId?: string; pointOfContactId?: string; limit?: number } = {}): Promise<CrmOpportunityRef[]> {
     const limit = input.limit ?? 50;
-    const query = input.companyId ? `?filter=companyId[eq]:${encodeURIComponent(input.companyId)}&depth=1&limit=${limit}` : `?depth=1&limit=${limit}`;
-    const res = await this.request("GET", `/opportunities${query}`);
+    const filterField = input.companyId ? "companyId" : input.pointOfContactId ? "pointOfContactId" : undefined;
+    const filterValue = input.companyId ?? input.pointOfContactId;
+    const filter = filterField && filterValue ? `?filter=${filterField}[eq]:${encodeURIComponent(filterValue)}&depth=1&limit=${limit}` : `?depth=1&limit=${limit}`;
+    const res = await this.request("GET", `/opportunities${filter}`);
     const list = unwrap(res, "opportunities");
-    return (Array.isArray(list) ? list : []).filter((item) => item?.id).map((item) => this.toOpportunityRef(item));
+    return (Array.isArray(list) ? list : [])
+      .filter((item) => item?.id && (!input.pointOfContactId || item?.stage !== LEAD_STAGES.CLOSED))
+      .map((item) => this.toOpportunityRef(item));
   }
 
   private toOpportunityRef(raw: any): CrmOpportunityRef {
@@ -823,6 +830,8 @@ export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, 
       companyId: raw?.companyId ?? raw?.company?.id ?? null,
       opportunityUrl: this.opportunityUrl(String(raw?.id ?? "")),
     };
+    const pointOfContactId = raw?.pointOfContactId ?? raw?.pointOfContact?.id;
+    if (pointOfContactId !== undefined) ref.pointOfContactId = pointOfContactId ?? null;
     // The lead record fields, only where the record (or what we sent) carries them.
     const lead: Partial<CrmOpportunityRef> = {
       brandId: raw?.brandId ?? raw?.brand?.id,

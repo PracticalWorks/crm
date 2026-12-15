@@ -48,7 +48,7 @@ pnpm guard && pnpm build && pnpm typecheck && pnpm test
 
 To try the app against your own workspace (Node 24, with `TWENTY_API_URL` and `TWENTY_API_KEY` set): `node twenty-app/scripts/stage-options.ts` (a dry run), then `twenty app plan --path twenty-app --no-prune`.
 
-To release, bump `packages/client/package.json` `version`; merging to `main` publishes it.
+To release, bump `packages/client/package.json` `version`; merging to `main` publishes it. The current client release adds Person-linked Opportunities without requiring a Company and filters opportunity lookups to open records.
 
 Issues and pull requests are welcome. Please open an issue before a large change. Report a vulnerability privately through [GitHub's security advisories](https://github.com/PracticalWorks/crm/security/advisories/new).
 
