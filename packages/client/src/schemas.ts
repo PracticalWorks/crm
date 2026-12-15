@@ -98,6 +98,7 @@ export const CrmOpportunityRef = z.object({
   name: z.string(),
   stage: z.string().nullable(),
   companyId: z.string().nullable(),
+  pointOfContactId: z.string().nullable().optional(),
   opportunityUrl: z.string().min(1),
   brandId: z.string().nullable().optional(),
   ownerId: z.string().nullable().optional(),

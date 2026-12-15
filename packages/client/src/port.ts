@@ -103,10 +103,10 @@ export interface CrmPort {
   deleteTask(taskId: string): Promise<void>;
   /** The deep-link a teammate opens to see a task. */
   taskUrl(taskId: string): string;
-  /** Create an opportunity directly against a company. */
-  createOpportunity(input: { name: string; stage?: string; companyId: string } & LeadFields): Promise<CrmOpportunityRef>;
-  /** Read opportunities, optionally limited to a company. */
-  listOpportunities(input?: { companyId?: string; limit?: number }): Promise<CrmOpportunityRef[]>;
+  /** Create an opportunity against a company, a Person, or both. */
+  createOpportunity(input: { name: string; stage?: string; companyId?: string; pointOfContactId?: string } & LeadFields): Promise<CrmOpportunityRef>;
+  /** Read open opportunities, optionally limited to a company or Person. */
+  listOpportunities(input?: { companyId?: string; pointOfContactId?: string; limit?: number }): Promise<CrmOpportunityRef[]>;
   /** Move an opportunity between stages. */
   updateOpportunityStage(opportunityId: string, stage: string): Promise<CrmOpportunityRef>;
   /** Patch an opportunity's stage, name, owner (a WorkspaceMember id) or any lead field; `null` clears a field. */
