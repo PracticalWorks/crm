@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { deliver, failureTitle, restNotifier, type FailureNotice } from '../events/deliver';
+import { deliver, failureMessage, alertNotifier, type FailureNotice } from '../events/deliver';
 import { handleOpportunityEvent, toChange } from '../events/handle';
 import { opportunityEvents } from '../../../packages/client/src/events.ts';
 import opened from '../events/opportunity-opened.logic-function';
@@ -57,25 +57,28 @@ describe('deliver', () => {
     }
   });
 
-  it('on the last attempt, tells the owner with a Task on the lead and fails the run', async () => {
+  it('on the last attempt, alerts once with the Opportunity and failed delivery details, then fails the run', async () => {
     const h = harness([new Response('', { status: 502 })]);
     const err = await deliver(events, config, { retryCount: 3, maxRetries: 3 }, h.deps).catch((e) => e);
     expect(err).toBeInstanceOf(Error);
     expect(err).not.toBeInstanceOf(Retry);
     expect(h.notices).toHaveLength(1);
-    expect(h.notices[0]).toMatchObject({ opportunityId: 'opp1', ownerId: 'member1' });
-    expect(h.notices[0]!.title).toContain('crm/opportunity.stage-changed');
-    expect(h.notices[0]!.title).toContain('"Shop floor"');
-    expect(h.notices[0]!.title).toContain('stage Engaged');
-    expect(h.notices[0]!.title).not.toContain(KEY);
+    expect(h.notices[0]).toEqual({
+      opportunityId: 'opp1',
+      opportunityName: 'Shop floor',
+      events: ['crm/opportunity.stage-changed'],
+      reason: 'inngest.test answered 502, after 3 retries.',
+      retryCount: 3,
+    });
   });
 
-  it('treats a 4xx refusal as final at once: no retry, a Task, a failed run', async () => {
+  it('treats a 4xx refusal as final at once: no retry, one alert, a failed run', async () => {
     const h = harness([new Response('', { status: 401 })]);
     const err = await deliver(events, config, { retryCount: 0, maxRetries: 3 }, h.deps).catch((e) => e);
     expect(err).not.toBeInstanceOf(Retry);
     expect(err.message).toContain('401');
     expect(h.notices).toHaveLength(1);
+    expect(h.notices[0]!.reason).toContain('401');
   });
 
   it('never sends without a URL and key, and says which setting is missing', async () => {
@@ -83,13 +86,13 @@ describe('deliver', () => {
     const err = await deliver(events, { url: 'https://inngest.test' }, { retryCount: 0, maxRetries: 3 }, h.deps).catch((e) => e);
     expect(h.calls).toEqual([]);
     expect(err.message).toContain('INNGEST_EVENT_KEY not set');
-    expect(h.notices[0]!.title).toContain('INNGEST_EVENT_KEY');
+    expect(h.notices[0]).toMatchObject({ reason: expect.stringContaining('INNGEST_EVENT_KEY') });
   });
 
-  it('still fails the run when the Task itself cannot be created', async () => {
+  it('still fails the run when the alert post fails, without a Task fallback', async () => {
     const h = harness([new Response('', { status: 400 })]);
     h.deps.notify = async () => {
-      throw new Error('task create refused');
+      throw new Error('alert post refused');
     };
     await expect(deliver(events, config, { retryCount: 0, maxRetries: 3 }, h.deps)).rejects.toThrow('400');
   });
@@ -100,24 +103,24 @@ describe('deliver', () => {
     expect(h.calls).toEqual([]);
   });
 
-  it('keeps the Task title short enough for Twenty', () => {
-    expect(failureTitle(events, 'x'.repeat(500)).length).toBeLessThanOrEqual(250);
+  it('keeps the alert message complete', () => {
+    expect(failureMessage(events, 'refused', 3)).toContain('Opportunity opp1 "Shop floor"');
+    expect(failureMessage(events, 'refused', 3)).toContain('failed events crm/opportunity.stage-changed');
+    expect(failureMessage(events, 'refused', 3)).toContain('retries 3');
   });
 });
 
-describe('restNotifier', () => {
-  it('creates the Task for the owner, then targets it at the Opportunity through targetOpportunityId', async () => {
-    const calls: Array<{ url: string; auth: string | null; body: any }> = [];
+describe('alertNotifier', () => {
+  it('posts one message to the reviewed IT room and never Twenty REST', async () => {
+    const calls: Array<{ url: string; body: unknown }> = [];
     const fetchFn = (async (url: string, init?: RequestInit) => {
-      calls.push({ url: String(url), auth: new Headers(init?.headers).get('authorization'), body: JSON.parse(String(init?.body)) });
-      return new Response(JSON.stringify({ data: { createTask: { id: 'task1' } } }), { status: 201 });
+      calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+      return new Response(null, { status: 204 });
     }) as unknown as typeof fetch;
-    await restNotifier('https://twenty.test/', 'app-token', fetchFn)({ opportunityId: 'opp1', ownerId: 'member1', title: 'T' });
-    expect(calls.map((c) => c.url)).toEqual(['https://twenty.test/rest/tasks', 'https://twenty.test/rest/taskTargets']);
-    expect(calls[0]!.body).toMatchObject({ title: 'T', status: 'TODO', assigneeId: 'member1' });
-    // Twenty 2.x's morph relation: a bare `opportunityId` is a 400, so the Task never reaches the lead.
-    expect(calls[1]!.body).toEqual({ taskId: 'task1', targetOpportunityId: 'opp1' });
-    expect(calls[0]!.auth).toBe('Bearer app-token');
+    await alertNotifier('https://chat.test/hooks/it', fetchFn)({
+      opportunityId: 'opp1', opportunityName: 'Shop floor', events: ['event.one'], reason: 'bad gateway', retryCount: 3,
+    });
+    expect(calls).toEqual([{ url: 'https://chat.test/hooks/it', body: { channel: 'it', text: expect.stringContaining('Opportunity opp1') } }]);
   });
 });
 

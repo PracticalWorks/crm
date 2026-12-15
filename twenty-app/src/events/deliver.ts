@@ -7,16 +7,14 @@
 //   carries an `id`, so a retry that repeats a send Inngest already took is
 //   deduplicated there.
 // - Anything else (a 4xx, a missing URL or key), or a transient failure on the last
-//   attempt: final. A Task lands on the Opportunity for its owner, saying which
-//   event did not go and why, then the run fails, so it also shows as a failed
-//   logic-function run.
+//   attempt: final. An alert goes to the shop's #it-department channel, then the
+//   run fails, so it also shows as a failed logic-function run.
 //
 // The event key is part of the URL Inngest takes it on, so no message here ever
 // carries the URL: errors name the host only.
 
 import { LEAD_STAGE_LABELS, LEAD_STAGES } from '../lead-record.ts';
 import type { OpportunityEvent } from '../../../packages/client/src/events.ts';
-import { twentyRest } from '../rest';
 
 export type DeliveryConfig = {
   /** INNGEST_EVENT_URL: the Inngest server's base URL, set in the app's settings. */
@@ -29,13 +27,15 @@ export type Attempt = { retryCount: number; maxRetries: number };
 
 export type FailureNotice = {
   opportunityId: string;
-  ownerId: string | null;
-  title: string;
+  opportunityName: string;
+  events: string[];
+  reason: string;
+  retryCount: number;
 };
 
 export type DeliveryDeps = {
   fetch: typeof fetch;
-  /** Puts the failure where a person sees it. A failure to notify is logged, never thrown. */
+  /** Posts the failure where a person sees it. A failure to notify is logged, never thrown. */
   notify: (notice: FailureNotice) => Promise<void>;
   /** Thrown to ask Twenty for another attempt. */
   retryable: (message: string) => Error;
@@ -59,13 +59,13 @@ function stageLabel(value: unknown): string {
   return name ? LEAD_STAGE_LABELS[name] : String(value ?? 'none');
 }
 
-/** The Task title a person reads: which event, on which lead, and why. */
-export function failureTitle(events: OpportunityEvent[], reason: string): string {
+/** The alert text includes the fields needed to diagnose a failed delivery. */
+export function failureMessage(events: OpportunityEvent[], reason: string, retryCount: number): string {
   const first = events[0]!;
   const what = events.map((e) => e.name).join(', ');
-  const lead = first.data.after.name ? `"${first.data.after.name}"` : first.data.opportunityId;
+  const lead = first.data.after.name ? `"${first.data.after.name}"` : '(unnamed)';
   const at = `stage ${stageLabel(first.data.stage)}`;
-  return `Agents were not told: ${what} for ${lead} (${at}). ${reason}`.slice(0, 250);
+  return `Opportunity ${first.data.opportunityId} ${lead}: failed events ${what}; ${reason}; retries ${retryCount}; ${at}`;
 }
 
 export async function deliver(
@@ -80,9 +80,15 @@ export async function deliver(
   const fail = async (reason: string): Promise<never> => {
     const first = events[0]!;
     try {
-      await deps.notify({ opportunityId: first.data.opportunityId, ownerId: first.data.ownerId, title: failureTitle(events, reason) });
+      await deps.notify({
+        opportunityId: first.data.opportunityId,
+        opportunityName: first.data.after.name ?? '(unnamed)',
+        events: events.map((event) => event.name),
+        reason,
+        retryCount: attempt.retryCount,
+      });
     } catch (err) {
-      log(`[opportunity-events] could not create the failure task: ${err instanceof Error ? err.message : String(err)}`);
+      log(`[opportunity-events] alert channel post failed; no Twenty Task fallback: ${err instanceof Error ? err.message : String(err)}`);
     }
     throw new FinalFailure(`opportunity events not delivered: ${reason}`);
   };
@@ -120,16 +126,16 @@ export async function deliver(
   return fail(`${host} refused the events with ${res.status}.`);
 }
 
-/** Creates the failure Task on the Opportunity, through Twenty's REST API with the app's own token. */
-export function restNotifier(apiUrl: string | undefined, token: string | undefined, fetchFn: typeof fetch) {
-  const call = twentyRest(apiUrl, token, fetchFn);
+/** Posts an event-delivery failure to frontdesk's reviewed system-failure room. */
+export function alertNotifier(webhookUrl: string | undefined, fetchFn: typeof fetch) {
   return async (notice: FailureNotice): Promise<void> => {
-    const task: Record<string, unknown> = { title: notice.title, status: 'TODO', dueAt: new Date().toISOString() };
-    if (notice.ownerId) task.assigneeId = notice.ownerId;
-    const created = await call<{ data?: Record<string, { id?: string }> }>('POST', 'tasks', task);
-    const taskId = created.data?.createTask?.id;
-    if (!taskId) throw new Error('task create returned no id');
-    // `targetOpportunityId`, the morph relation's join column in Twenty 2.x; a bare `opportunityId` is a 400.
-    await call('POST', 'taskTargets', { taskId, targetOpportunityId: notice.opportunityId });
+    if (!webhookUrl?.trim()) throw new Error('ALERT_NOTIFY_WEBHOOK_URL is not set');
+    const text = `🚨 Twenty opportunity event delivery failed\nOpportunity ${notice.opportunityId} "${notice.opportunityName}": failed events ${notice.events.join(', ')}; ${notice.reason}; retries ${notice.retryCount}`;
+    const response = await fetchFn(webhookUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ channel: 'it', text }),
+    });
+    if (!response.ok) throw new Error(`alert webhook answered ${response.status}`);
   };
 }
