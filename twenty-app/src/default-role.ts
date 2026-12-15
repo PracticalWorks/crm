@@ -6,15 +6,14 @@ import { DEFAULT_ROLE_UNIVERSAL_IDENTIFIER } from './constants/universal-identif
 // - Read Opportunity: Twenty delivers a database event to an app only when the app's
 //   role can read that record (RecordEventPermissionsReadService). Without it the
 //   hooks are never called, silently.
-// - Create Task and TaskTarget: when an event cannot reach Inngest, a Task lands on
-//   that Opportunity for its owner; the lead warden opens and closes its Tasks.
+// - No Task or TaskTarget write: delivery failures go to the shop's #it-department alert channel.
 // - Read Person, Note and NoteTarget: the warden reads a lead's point of contact
 //   (a channel to send from) and its notes (when it was last touched).
 // No update on Opportunity: the warden can never move a stage. Nothing else.
 export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Lead record app role',
-  description: 'Runs the opportunity hooks and the lead warden. Reads leads, their contacts and notes; writes Tasks only.',
+  description: 'Runs the opportunity hooks and the lead warden. Reads leads, their contacts and notes; reports delivery failures to the alert channel.',
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,

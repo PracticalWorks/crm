@@ -10,7 +10,7 @@ import {
   type OpportunityDiff,
   type OpportunitySnapshot,
 } from '../../../packages/client/src/events.ts';
-import { deliver, restNotifier, type DeliveryResult } from './deliver';
+import { alertNotifier, deliver, type DeliveryResult } from './deliver';
 
 /** The part of Twenty's database event payload the hooks read. */
 export type OpportunityDatabaseEvent = {
@@ -47,7 +47,7 @@ export async function handleOpportunityEvent(
     { retryCount: context.retryCount ?? 0, maxRetries: context.maxRetries ?? 0 },
     {
       fetch: fetchFn,
-      notify: restNotifier(vars.TWENTY_API_URL, vars.TWENTY_APP_APPLICATION_ACCESS_TOKEN ?? vars.TWENTY_APP_ACCESS_TOKEN, fetchFn),
+      notify: alertNotifier(vars.ALERT_NOTIFY_WEBHOOK_URL, fetchFn),
       retryable: (message) => new RetryableLogicFunctionError(message),
     },
   );

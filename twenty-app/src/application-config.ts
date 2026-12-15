@@ -28,5 +28,13 @@ export default defineApplication({
       isRequired: true,
       isSecret: true,
     },
+    ALERT_NOTIFY_WEBHOOK_URL: {
+      universalIdentifier: APPLICATION_VARIABLES.alertNotifyWebhookUrl,
+      label: 'System-failure alert webhook',
+      description: 'Rocket.Chat incoming webhook for frontdesk\'s #it-department system-failure room. Set from Infisical; never committed.',
+      type: 'TEXT',
+      isRequired: true,
+      isSecret: true,
+    },
   },
 });

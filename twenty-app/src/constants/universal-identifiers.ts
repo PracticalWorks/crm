@@ -107,6 +107,7 @@ export const LOG_LEAD_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER = '859c4640-8ef5-40
 export const APPLICATION_VARIABLES = {
   inngestEventUrl: 'b8365c01-6ef2-44b4-bbba-8292ace01578',
   inngestEventKey: 'e101178b-87b4-4191-92ed-3f0a294330bc',
+  alertNotifyWebhookUrl: 'f13a4a80-3be1-4a6c-89bc-4f8e64fb89a9',
 } as const;
 
 export const VIEWS = {
