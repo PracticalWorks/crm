@@ -71,6 +71,19 @@ describe("CrmClient.searchCompanies", () => {
   });
 });
 
+describe("CrmClient.listCompanies", () => {
+  it("reads the companies of one relationship type, with their owner and type", async () => {
+    const calls: Call[] = [];
+    const client = new CrmClient(CONFIG, makeFetch(calls, () => ({ data: { companies: [{ id: "comp_1", name: "Harbor", relationshipType: "CLIENT", accountOwnerId: null }] } })));
+    const clients = await client.listCompanies({ relationshipType: "CLIENT" });
+    const url = new URL(calls[0].url);
+    expect(url.pathname).toBe("/rest/companies");
+    expect(url.searchParams.get("filter")).toBe('relationshipType[eq]:"CLIENT"');
+    expect(url.searchParams.get("limit")).toBe("200");
+    expect(clients).toMatchObject([{ id: "comp_1", relationshipType: "CLIENT", accountOwnerId: null }]);
+  });
+});
+
 describe("CrmClient.getCompany", () => {
   it("reads one company with depth and extracts people from a plain array", async () => {
     const calls: Call[] = [];

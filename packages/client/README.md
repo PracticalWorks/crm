@@ -34,7 +34,7 @@ The base URL is injected by the caller. The API key is a secret passed in at con
 
 ## What it does
 
-- **Companies:** `searchCompanies` (case-insensitive substring), `getCompany` (with people), `createCompany`, and `findCompanyByDomain`. Each company carries `accountOwnerId`, the WorkspaceMember id of its owner (null when it has none, absent when Twenty did not return the field); `updateCompany` sets it. The domain lookup is an exact match on the primary domain after dropping scheme, `www.`, path and case on both sides; it returns null when nothing matches.
+- **Companies:** `searchCompanies` (case-insensitive substring), `getCompany` (with people), `createCompany`, and `findCompanyByDomain`. Each company carries `accountOwnerId`, the WorkspaceMember id of its owner (null when it has none, absent when Twenty did not return the field); `updateCompany` sets it. `listCompanies({ relationshipType })` reads every company of one type, such as your clients. The domain lookup is an exact match on the primary domain after dropping scheme, `www.`, path and case on both sides; it returns null when nothing matches.
 - **People by contact detail:** `findPeople({ email?, phone? })` resolves an inbound sender to People and their `companyId`.
   - Email is a case-insensitive exact match on the primary email. Additional emails are not searched.
   - Phone compares the last 10 digits of the primary phone and of every additional phone, so formatting and a `+1` do not matter.
