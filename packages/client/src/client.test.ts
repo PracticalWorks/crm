@@ -617,6 +617,25 @@ describe("CrmClient tasks — the durable half of anything scheduled", () => {
     expect(ref.id).toBe("comp_1");
   });
 
+  it("sets a company's account owner and returns it", async () => {
+    const calls: Call[] = [];
+    const client = new CrmClient(CONFIG, makeFetch(calls, () => ({ data: { updateCompany: { id: "comp_1", name: "Harbor", accountOwnerId: "m-grace" } } })));
+    const ref = await client.updateCompany("comp_1", { accountOwnerId: "m-grace" });
+    expect(calls[0]).toMatchObject({ method: "PATCH", body: { accountOwnerId: "m-grace" } });
+    expect(ref.accountOwnerId).toBe("m-grace");
+  });
+
+  it("reads a company's account owner: the id, the joined record, unowned, and not returned", async () => {
+    const read = async (fields: object) => {
+      const client = new CrmClient(CONFIG, makeFetch([], () => ({ data: { company: { id: "comp_1", name: "Harbor", ...fields } } })));
+      return (await client.getCompany("comp_1"))!;
+    };
+    expect((await read({ accountOwnerId: "m-grace" })).accountOwnerId).toBe("m-grace");
+    expect((await read({ accountOwner: { id: "m-grace" } })).accountOwnerId).toBe("m-grace");
+    expect((await read({ accountOwnerId: null })).accountOwnerId).toBeNull();
+    expect(await read({})).not.toHaveProperty("accountOwnerId");
+  });
+
   it("deletes a task by id", async () => {
     const calls: Call[] = [];
     const client = new CrmClient(CONFIG, makeFetch(calls, () => ({ data: {} })));

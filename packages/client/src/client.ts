@@ -265,11 +265,13 @@ export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, 
   }
 
   private toCompanyRef(raw: any): CrmCompanyRef {
+    const accountOwnerId = raw?.accountOwnerId !== undefined ? raw.accountOwnerId : raw?.accountOwner?.id;
     return {
       id: String(raw?.id ?? ""),
       name: raw?.name ?? "",
       domainName: extractDomain(raw?.domainName),
       crmUrl: this.companyUrl(String(raw?.id ?? "")),
+      ...(accountOwnerId === undefined ? {} : { accountOwnerId: accountOwnerId || null }),
       people: extractPeopleRaw(raw?.people).map(toPersonRef),
     };
   }
