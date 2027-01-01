@@ -265,11 +265,14 @@ export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, 
   }
 
   private toCompanyRef(raw: any): CrmCompanyRef {
+    const accountOwnerId = raw?.accountOwnerId !== undefined ? raw.accountOwnerId : raw?.accountOwner?.id;
     return {
       id: String(raw?.id ?? ""),
       name: raw?.name ?? "",
       domainName: extractDomain(raw?.domainName),
       crmUrl: this.companyUrl(String(raw?.id ?? "")),
+      ...(accountOwnerId === undefined ? {} : { accountOwnerId: accountOwnerId || null }),
+      ...(raw?.relationshipType === undefined ? {} : { relationshipType: raw.relationshipType || null }),
       people: extractPeopleRaw(raw?.people).map(toPersonRef),
     };
   }
@@ -290,6 +293,14 @@ export class CrmClient implements CrmPort, LeadRecordPort, WorkspaceMemberPort, 
       (c) => normalizeDomain(extractDomain(c?.domainName)) === wanted,
     );
     return hit ? this.toCompanyRef(hit) : null;
+  }
+
+  /** The companies with this relationship type, such as CLIENT: one page, at most `limit` (200, Twenty's largest). */
+  async listCompanies(input: { relationshipType: string; limit?: number }): Promise<CrmCompanyRef[]> {
+    const filter = encodeURIComponent(`relationshipType[eq]:"${input.relationshipType}"`);
+    const res = await this.request("GET", `/companies?filter=${filter}&depth=1&limit=${input.limit ?? 200}`);
+    const list = unwrap(res, "companies");
+    return (Array.isArray(list) ? list : []).map((c) => this.toCompanyRef(c));
   }
 
   async searchCompanies(query: string): Promise<CrmCompanyRef[]> {

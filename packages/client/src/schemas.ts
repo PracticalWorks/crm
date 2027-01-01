@@ -23,6 +23,14 @@ export const CrmCompanyRef = z.object({
   name: z.string().min(1),
   domainName: z.string().nullable(),
   crmUrl: z.string().min(1),
+  /**
+   * The WorkspaceMember id of the teammate who owns the relationship; null when
+   * nobody does. Absent when the response carried no owner field, so an unknown is
+   * never reported as unowned.
+   */
+  accountOwnerId: z.string().nullable().optional(),
+  /** The workspace's own select value, such as CLIENT; null when unset, absent when the response did not carry it. */
+  relationshipType: z.string().nullable().optional(),
   people: z.array(CrmPersonRef).default([]),
 });
 export type CrmCompanyRef = z.infer<typeof CrmCompanyRef>;

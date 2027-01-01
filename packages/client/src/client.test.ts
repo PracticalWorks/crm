@@ -71,6 +71,19 @@ describe("CrmClient.searchCompanies", () => {
   });
 });
 
+describe("CrmClient.listCompanies", () => {
+  it("reads the companies of one relationship type, with their owner and type", async () => {
+    const calls: Call[] = [];
+    const client = new CrmClient(CONFIG, makeFetch(calls, () => ({ data: { companies: [{ id: "comp_1", name: "Harbor", relationshipType: "CLIENT", accountOwnerId: null }] } })));
+    const clients = await client.listCompanies({ relationshipType: "CLIENT" });
+    const url = new URL(calls[0].url);
+    expect(url.pathname).toBe("/rest/companies");
+    expect(url.searchParams.get("filter")).toBe('relationshipType[eq]:"CLIENT"');
+    expect(url.searchParams.get("limit")).toBe("200");
+    expect(clients).toMatchObject([{ id: "comp_1", relationshipType: "CLIENT", accountOwnerId: null }]);
+  });
+});
+
 describe("CrmClient.getCompany", () => {
   it("reads one company with depth and extracts people from a plain array", async () => {
     const calls: Call[] = [];
@@ -615,6 +628,25 @@ describe("CrmClient tasks — the durable half of anything scheduled", () => {
     const ref = await client.updateCompany("comp_1", { relationshipType: "CLIENT" });
     expect(calls[0]).toMatchObject({ url: "https://twenty.test/rest/companies/comp_1", method: "PATCH", body: { relationshipType: "CLIENT" } });
     expect(ref.id).toBe("comp_1");
+  });
+
+  it("sets a company's account owner and returns it", async () => {
+    const calls: Call[] = [];
+    const client = new CrmClient(CONFIG, makeFetch(calls, () => ({ data: { updateCompany: { id: "comp_1", name: "Harbor", accountOwnerId: "m-grace" } } })));
+    const ref = await client.updateCompany("comp_1", { accountOwnerId: "m-grace" });
+    expect(calls[0]).toMatchObject({ method: "PATCH", body: { accountOwnerId: "m-grace" } });
+    expect(ref.accountOwnerId).toBe("m-grace");
+  });
+
+  it("reads a company's account owner: the id, the joined record, unowned, and not returned", async () => {
+    const read = async (fields: object) => {
+      const client = new CrmClient(CONFIG, makeFetch([], () => ({ data: { company: { id: "comp_1", name: "Harbor", ...fields } } })));
+      return (await client.getCompany("comp_1"))!;
+    };
+    expect((await read({ accountOwnerId: "m-grace" })).accountOwnerId).toBe("m-grace");
+    expect((await read({ accountOwner: { id: "m-grace" } })).accountOwnerId).toBe("m-grace");
+    expect((await read({ accountOwnerId: null })).accountOwnerId).toBeNull();
+    expect(await read({})).not.toHaveProperty("accountOwnerId");
   });
 
   it("deletes a task by id", async () => {
